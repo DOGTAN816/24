@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>매니저 인증</title>
+
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#1f2937">
+
+    <script>
+        // Service Worker 등록
+        if ("serviceWorker" in navigator) {
+            window.addEventListener("load", () => {
+                navigator.serviceWorker.register("./service-worker.js");
+            });
+        }
+    </script>
+</head>
+
+<body>
+
+<script>
+const SESSION_HOURS = 6;
+
+const loginUser = localStorage.getItem("loginUser");
+const loginTime = localStorage.getItem("loginTime");
+
+if (loginUser && loginTime) {
+
+    const now = Date.now();
+    const diff = now - Number(loginTime);
+
+    if (diff < SESSION_HOURS * 60 * 60 * 1000) {
+
+        location.href = "main.html";
+
+    } else {
+
+        localStorage.removeItem("loginUser");
+        localStorage.removeItem("loginTime");
+
+        location.href = "login.html";
+    }
+
+} else {
+
+    location.href = "login.html";
+}
+</script>
+
+</body>
+</html>

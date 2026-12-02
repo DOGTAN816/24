@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>모바일 신분증</title>
+
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/main.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+
+    <style>
+        .card {
+            position: relative; /* 💡 토글 스위치 절대 위치의 기준점이 되는 속성 */
+            min-width: 320px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .content {
+            display: flex;
+            justify-content: space-between;
+            align-items: stretch;
+        }
+
+        .content .left {
+            flex: 1;
+            min-width: 0;
+            word-break: keep-all;
+        }
+
+        .content .right {
+            width: 170px;
+            min-width: 100px;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        #detailBtn {
+            width: 100%;
+            box-sizing: border-box;
+            margin-top: auto;
+        }
+
+        /* 발급일 및 발급기관 텍스트 영역 */
+        #issueInfoElements {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            margin-top: auto;
+            margin-bottom: 20px;
+        }
+
+        .issue-date {
+            font-size: 14.5px;
+            line-height: 1.4;
+            color: #000;
+            font-weight: 400;
+        }
+
+        .issue-auth {
+            font-size: 17.5px;
+            line-height: 1.4;
+            color: #000;
+            font-weight: 400;
+            margin-top: 3px;
+        }
+
+        /* 1초마다 30단계로 딱딱 끊어지며 줄어드는 애니메이션 */
+        @keyframes stepCountdown {
+            0% { width: 100%; }
+            100% { width: 0%; }
+        }
+
+        .progress {
+            animation: stepCountdown 30s steps(30, end) infinite !important;
+            transition: none !important;
+        }
+
+        /* =========================================
+           🎚️ 독립적으로 조정 가능한 토글 스위치 설정
+           ========================================= */
+        #privacyToggleContainer {
+            display: none;       /* 초기 QR 화면에서는 숨김 */
+            position: absolute;  /* 카드(.card) 기준으로 위치 고정 */
+            top: 227px;           /* ⬅️ [조정 포인트] 위에서부터의 거리 */
+            right: 23px;        /* ⬅️ [조정 포인트] 오른쪽에서부터의 거리 */
+            z-index: 10;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;  /* 너비 */
+            height: 30px; /* 높이 */
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #f5f5f5; /* 비활성화 시 하얀색에 가까운 색상 */
+            border: 1px solid #ddd;
+            transition: .3s;
+            border-radius: 6px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 24px; /* 내부 버튼 높이 */
+            width: 24px;  /* 내부 버튼 너비 */
+            left: 2px;
+            bottom: 2px;
+            background-color: white;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+            transition: .3s;
+            border-radius: 4px;
+        }
+
+        input:checked + .slider {
+            background-color: #222; /* 활성화 시 검정에 가까운 색상 */
+            border-color: #222;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(30px); /* 스위치가 움직이는 거리 */
+        }
+
+        /* =========================================
+           📋 사이드 메뉴
+           ========================================= */
+        .menu-overlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(0, 0, 0, 0.4);
+            z-index: 9998;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .menu-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        .side-menu {
+            position: fixed;
+            top: 0; right: 0;
+            width: 75%;
+            max-width: 300px;
+            height: 100%;
+            background-color: #ffffff;
+            z-index: 9999;
+            transform: translateX(100%);
+            transition: transform 0.3s ease, visibility 0.3s ease;
+            box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            visibility: hidden;
+            overflow-y: auto;
+        }
+
+        .side-menu.active {
+            transform: translateX(0);
+            visibility: visible;
+        }
+
+        .side-menu-header {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .side-menu-close {
+            background: none;
+            border: none;
+            font-size: 22px;
+            cursor: pointer;
+            color: #333;
+            line-height: 1;
+        }
+
+        .side-menu-list {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .side-menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 20px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 1px solid #f0f0f0;
+            background: none;
+            border-left: none;
+            border-right: none;
+            border-top: none;
+            text-align: left;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .side-menu-item .arrow {
+            font-size: 14px;
+            color: #555;
+            font-weight: normal;
+            display: inline-block;
+            transition: transform 0.2s ease;
+        }
+
+        .arrow.rotate-down {
+            transform: rotate(90deg);
+        }
+
+        .sub-menu-list {
+            display: none;
+            background-color: #f8f9fa;
+            flex-direction: column;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .sub-menu-list.active {
+            display: flex;
+        }
+
+        .sub-menu-item {
+            padding: 14px 20px 14px 30px;
+            font-size: 14px;
+            color: #444;
+            text-decoration: none;
+            border-bottom: 1px solid #efefef;
+            display: block;
+        }
+
+        .sub-menu-item:last-child {
+            border-bottom: none;
+        }
+
+        .sub-menu-item.highlight-blue {
+            color: #2b66d3;
+            font-weight: 500;
+        }
+
+        /* =========================================
+           🔒 비밀번호 입력 오버레이
+           ========================================= */
+        #pwdOverlay {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-color: #ffffff;
+            z-index: 10000;
+            display: none;
+            flex-direction: column;
+        }
+
+        .pwd-top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: #fff;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .nav-title {
+            font-size: 14px; font-weight: bold; display: flex; align-items: center; gap: 5px; color: #000;
+        }
+
+        .nav-menu {
+            background: none; border: none; font-size: 24px; cursor: pointer; color: #000; line-height: 1;
+        }
+
+        .pwd-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 30px 20px 0 20px;
+        }
+
+        .pwd-title { font-size: 18px; font-weight: bold; margin-bottom: 8px; color: #000; text-align: left; }
+        .pwd-subtitle { font-size: 13px; color: #666; margin-bottom: 30px; text-align: left; }
+
+        .pwd-input-container {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            width: 100%;
+        }
+
+        .pwd-input-label {
+            font-size: 11px;
+            color: #a0a0a0;
+            margin-bottom: 10px;
+        }
+
+        .pwd-display {
+            width: 100%;
+            text-align: center;
+            font-size: 12px;
+            letter-spacing: 12px;
+            color: #000;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-left: 6px;
+        }
+
+        .pwd-line {
+            width: 100%;
+            height: 1px;
+            background-color: #000;
+            margin-top: 5px;
+            margin-bottom: 15px;
+        }
+
+        .pwd-reset-link { font-size: 12px; color: #618b76; text-decoration: underline; text-align: left; }
+
+        .pwd-keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            border-top: 1px solid #e0e0e0;
+            background: #fff;
+        }
+
+        .key-btn {
+            height: 65px; background: transparent; border: none;
+            border-bottom: 1px solid #e0e0e0; border-right: 1px solid #e0e0e0;
+            font-size: 22px; font-weight: 500; color: #000; cursor: pointer;
+        }
+
+        .key-btn:nth-child(3n) { border-right: none; }
+        .key-btn:active { background-color: #f5f5f5; }
+
+        .del-btn { font-size: 20px; color: #333; background-color: #fafafa; }
+        .confirm-btn {
+            background-color: #111b66;
+            color: white; font-size: 16px; font-weight: bold;
+        }
+        .confirm-btn:active { background-color: #0a1142; }
+    </style>
+</head>
+
+<body>
+
+<div class="page">
+    <div class="top-bar"></div>
+    <div class="header">
+        <div class="header-left">
+            <img src="assets/logo.png" class="header-logo" alt="로고">
+            <span class="header-text">주민등록증모바일확인서비스</span>
+        </div>
+        <button id="menuBtn" class="menu-btn" type="button">
+            <span></span><span></span><span></span>
+        </button>
+    </div>
+
+    <div class="card">
+        <div class="photo-area">
+            <img id="profileImage" src="assets/profile.png">
+        </div>
+
+        <div class="content">
+            <div class="left">
+                <!-- 이름 영역 (독립 배치됨) -->
+                <div id="userName" class="name">박태민</div>
+                
+                <!-- 💡 카드 내에서 독립적으로 위치 조정이 가능한 토글 스위치 -->
+                <label class="switch" id="privacyToggleContainer">
+                    <input type="checkbox" id="privacyToggle">
+                    <span class="slider"></span>
+                </label>
+
+                <div id="birth" class="birth">00.00.00</div>
+                <div id="role" class="role">서울특별시 종로구</div>
+            </div>
+
+            <div class="right">
+                <img id="qrImage" src="assets/qr1.png" alt="QR 코드">
+            </div>
+        </div>
+
+        <div class="progress-wrap" id="progressWrap">
+            <div class="progress-bg"><div id="progress" class="progress"></div></div>
+        </div>
+
+        <div class="time-row" id="timeRow">
+            <span class="time-title" id="timeTitle">남은시간</span>
+            <span id="timeText" class="time">30초</span>
+        </div>
+
+        <div class="guide" id="guideText">QR코드를 리더기에 스캔하세요</div>
+
+        <div id="issueInfoElements">
+            <div class="issue-date">2025.02.11</div>
+            <div class="issue-auth">인천광역시 부평구청장</div>
+        </div>
+
+        <button id="detailBtn">상세정보 표시</button>
+    </div>
+
+    <div class="bottom-gradient">
+        <div class="marquee">
+            <div class="marquee-track">
+                캡쳐방지 시스템이 작동 중입니다. 캡쳐방지 시스템이 작동 중입니다. 캡쳐방지 시스템이 작동 중입니다.
+                캡쳐방지 시스템이 작동 중입니다. 캡쳐방지 시스템이 작동 중입니다. 캡쳐방지 시스템이 작동 중입니다.
+                캡쳐방지 시스템이 작동 중입니다. 캡쳐방지 시스템이 작동 중입니다. 캡쳐방지 시스템이 작동 중입니다.
+            </div>
+            <div class="marquee-track">
+                캡쳐방지 시스템이 작동 중입니다. 캡쳐방지 시스템이 작동 중입니다. 캡쳐방지 시스템이 작동 중입니다.
+                캡쳐방지 시스템이 작동 중입니다. 캡쳐방지 시스템이 작동 중입니다. 캡쳐방지 시스템이 작동 중입니다.
+                캡쳐방지 시스템이 작동 중입니다. 캡쳐방지 시스템이 작동 중입니다. 캡쳐방지 시스템이 작동 중입니다.
+            </div>
+        </div>
+    </div>
+
+    <div class="bottom-bar"></div>
+
+    <div id="menuOverlay" class="menu-overlay"></div>
+    <div id="sideMenu" class="side-menu">
+        <div class="side-menu-header">
+            <button id="closeMenuBtn" class="side-menu-close">✕</button>
+        </div>
+        <div class="side-menu-list">
+            <button class="side-menu-item">
+                <span>진위확인내역</span>
+                <span class="arrow">＞</span>
+            </button>
+            <button class="side-menu-item">
+                <span>이용내역</span>
+                <span class="arrow">＞</span>
+            </button>
+            
+            <button id="csMenuBtn" class="side-menu-item">
+                <span>고객센터</span>
+                <span id="csArrow" class="arrow">＞</span>
+            </button>
+            <div id="csSubMenu" class="sub-menu-list">
+                <a href="#" class="sub-menu-item">공지사항</a>
+                <a href="#" class="sub-menu-item">FAQ</a>
+                <a href="#" class="sub-menu-item">활용처</a>
+                <a href="#" class="sub-menu-item">이용안내</a>
+                <a href="#" class="sub-menu-item highlight-blue">개인정보처리방침</a>
+                <a href="#" class="sub-menu-item">이용약관</a>
+            </div>
+
+            <button class="side-menu-item">
+                <span>인증수단설정</span>
+                <span class="arrow">＞</span>
+            </button>
+            <button class="side-menu-item">
+                <span>서비스해지</span>
+                <span class="arrow">＞</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<div id="pwdOverlay">
+    <div class="pwd-top-nav">
+        <div></div>
+        <div class="nav-title"><img src="assets/logo.png" style="width:18px;"> 주민등록증 모바일 확인서비스</div>
+        <button class="nav-menu">≡</button>
+    </div>
+
+    <div class="pwd-content">
+        <div class="pwd-title">비밀번호 입력</div>
+        <div class="pwd-subtitle">비밀번호 6자리를 입력해주세요.</div>
+
+        <div class="pwd-input-container">
+            <div class="pwd-input-label">비밀번호 입력</div>
+            <div class="pwd-display" id="pwdDisplay"></div>
+        </div>
+        <div class="pwd-line"></div>
+
+        <a href="#" class="pwd-reset-link">본인 인증 후 비밀번호 재설정</a>
+    </div>
+
+    <div class="pwd-keypad">
+        <button class="key-btn" data-val="1">1</button>
+        <button class="key-btn" data-val="2">2</button>
+        <button class="key-btn" data-val="3">3</button>
+        <button class="key-btn" data-val="4">4</button>
+        <button class="key-btn" data-val="5">5</button>
+        <button class="key-btn" data-val="6">6</button>
+        <button class="key-btn" data-val="7">7</button>
+        <button class="key-btn" data-val="8">8</button>
+        <button class="key-btn" data-val="9">9</button>
+        <button class="key-btn del-btn" data-val="del">삭제</button>
+        <button class="key-btn" data-val="0">0</button>
+        <button class="key-btn confirm-btn" data-val="confirm">확인</button>
+    </div>
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/main.js"></script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const qrElement = document.getElementById("qrImage");
+        const timeText = document.getElementById("timeText");
+        const progressBar = document.getElementById("progress");
+
+        let timeLeft = 30;
+
+        if (qrElement) {
+            updateQRCode();
+
+            setInterval(function() {
+                timeLeft--;
+                
+                if (timeLeft <= 0) {
+                    timeLeft = 30;
+                    updateQRCode();
+
+                    if (progressBar) {
+                        progressBar.style.animation = 'none';
+                        progressBar.offsetHeight;
+                        progressBar.style.animation = null;
+                    }
+                }
+
+                if (timeText) {
+                    timeText.innerText = timeLeft + "초";
+                }
+            }, 1000);
+        }
+
+        function updateQRCode() {
+            const secureToken = generateSecureHash();
+            new QRious({
+                element: qrElement, value: secureToken, size: 200,
+                background: 'white', foreground: 'black', level: 'M'
+            });
+        }
+
+        function generateSecureHash() {
+            const array = new Uint8Array(32);
+            window.crypto.getRandomValues(array);
+            let binaryString = '';
+            for (let i = 0; i < array.length; i++) { binaryString += String.fromCharCode(array[i]); }
+            return "IDM" + window.btoa(binaryString).substring(3);
+        }
+    });
+</script>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        
+        const detailRRN_masked = "071017-*******";
+        const detailRRN_unmasked = "071017-3732132";
+        const detailAddress_masked = "인천광역시 부평구";
+        const detailAddress_unmasked = "인천광역시 부평구 마곡로 103동 801호 (산곡동, 부평두산위브더파크아파트)";
+
+        const menuBtn = document.getElementById('menuBtn');
+        const sideMenu = document.getElementById('sideMenu');
+        const menuOverlay = document.getElementById('menuOverlay');
+        const closeMenuBtn = document.getElementById('closeMenuBtn');
+
+        function openMenu() {
+            menuOverlay.style.display = 'block';
+            setTimeout(() => {
+                menuOverlay.classList.add('active');
+                sideMenu.classList.add('active');
+            }, 10);
+        }
+
+        function closeMenu() {
+            sideMenu.classList.remove('active');
+            menuOverlay.classList.remove('active');
+            setTimeout(() => {
+                menuOverlay.style.display = 'none';
+            }, 300);
+        }
+
+        if (menuBtn) menuBtn.addEventListener('click', openMenu);
+        if (closeMenuBtn) closeMenuBtn.addEventListener('click', closeMenu);
+        if (menuOverlay) menuOverlay.addEventListener('click', closeMenu);
+
+        const csMenuBtn = document.getElementById('csMenuBtn');
+        const csSubMenu = document.getElementById('csSubMenu');
+        const csArrow = document.getElementById('csArrow');
+
+        if (csMenuBtn) {
+            csMenuBtn.addEventListener('click', function() {
+                const isOpen = csSubMenu.classList.contains('active');
+                if (isOpen) {
+                    csSubMenu.classList.remove('active');
+                    csArrow.classList.remove('rotate-down');
+                } else {
+                    csSubMenu.classList.add('active');
+                    csArrow.classList.add('rotate-down');
+                }
+            });
+        }
+
+        const privacyToggleContainer = document.getElementById('privacyToggleContainer');
+        const privacyToggle = document.getElementById('privacyToggle');
+        const birthElement = document.getElementById('birth');
+        const roleElement = document.getElementById('role');
+
+        if (privacyToggle) {
+            privacyToggle.addEventListener('change', function() {
+                if (this.checked) {
+                    birthElement.innerText = detailRRN_unmasked;
+                    roleElement.innerText = detailAddress_unmasked;
+                } else {
+                    birthElement.innerText = detailRRN_masked;
+                    roleElement.innerText = detailAddress_masked;
+                }
+            });
+        }
+
+        const oldDetailBtn = document.getElementById('detailBtn');
+        const detailBtn = oldDetailBtn.cloneNode(true);
+        oldDetailBtn.parentNode.replaceChild(detailBtn, oldDetailBtn);
+
+        const qrImage = document.getElementById('qrImage');
+        const progressWrap = document.getElementById('progressWrap');
+        const timeRow = document.getElementById('timeRow');
+        const guideText = document.getElementById('guideText');
+        const issueInfoElements = document.getElementById('issueInfoElements');
+
+        const pwdOverlay = document.getElementById('pwdOverlay');
+        const pwdDisplay = document.getElementById('pwdDisplay');
+        const keyBtns = document.querySelectorAll('.key-btn');
+
+        let currentPin = "";
+        const TARGET_PIN = "123456";
+
+        function enterDetailView() {
+            qrImage.style.display = 'none';
+            progressWrap.style.display = 'none';
+            timeRow.style.display = 'none';
+            guideText.style.display = 'none';
+            detailBtn.style.display = 'none';
+
+            issueInfoElements.style.display = 'flex';
+            privacyToggleContainer.style.display = 'inline-block'; 
+            
+            privacyToggle.checked = false;
+            birthElement.innerText = detailRRN_masked;
+            roleElement.innerText = detailAddress_masked;
+        }
+
+        function updateDots() {
+            let displayStr = "";
+            for (let i = 0; i < currentPin.length; i++) {
+                displayStr += "●";
+            }
+            pwdDisplay.innerText = displayStr;
+        }
+
+        detailBtn.addEventListener('click', function() {
+            pwdOverlay.style.display = 'flex';
+            currentPin = "";
+            updateDots();
+        });
+
+        keyBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const val = this.getAttribute('data-val');
+
+                if (val === 'confirm') {
+                    if (currentPin === TARGET_PIN) {
+                        pwdOverlay.style.display = 'none';
+                        enterDetailView();
+                    } else {
+                        alert("비밀번호가 일치하지 않습니다.");
+                        currentPin = "";
+                        updateDots();
+                    }
+                } else if (val === 'del') {
+                    currentPin = currentPin.slice(0, -1);
+                    updateDots();
+                } else {
+                    if (currentPin.length < 6) {
+                        currentPin += val;
+                    }
+                    updateDots();
+                }
+            });
+        });
+    });
+</script>
+
+</body>
+</html>

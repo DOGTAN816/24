@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>매니저 인증 - 로그인</title>
+
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/login.css">
+</head>
+
+<body>
+
+<div class="login-container">
+
+    <div class="logo">
+        <img src="assets/logo.png" alt="Logo">
+    </div>
+
+    <h1>매니저 인증</h1>
+
+    <form id="loginForm" autocomplete="off">
+
+        <input
+            type="text"
+            id="username"
+            placeholder="아이디"
+            required
+        >
+
+        <input
+            type="password"
+            id="password"
+            placeholder="비밀번호 (4자리)"
+            maxlength="4"
+            inputmode="numeric"
+            pattern="[0-9]{4}"
+            required
+        >
+
+        <button type="submit">
+            로그인
+        </button>
+
+    </form>
+
+</div>
+
+<script src="js/auth.js"></script>
+<script src="js/login.js"></script>
+
+</body>
+</html>

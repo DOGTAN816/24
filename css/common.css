@@ -1,0 +1,50 @@
+:root{
+    --bg:#111827;
+    --card:#1f2937;
+    --input:#374151;
+    --primary:#2563eb;
+    --primary-dark:#1d4ed8;
+    --text:#ffffff;
+    --text-sub:#cbd5e1;
+    --danger:#ef4444;
+    --success:#22c55e;
+    --radius:16px;
+}
+
+html{
+    touch-action:manipulation;
+    -webkit-tap-highlight-color:transparent;
+}
+
+body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:"Pretendard","Noto Sans KR",sans-serif;
+}
+
+button{
+    font-family:inherit;
+}
+
+.card{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:0 10px 30px rgba(0,0,0,.3);
+}
+
+.primary-btn{
+    width:100%;
+    height:56px;
+    border:none;
+    border-radius:14px;
+    background:var(--primary);
+    color:#fff;
+    font-size:17px;
+    font-weight:700;
+}
+
+.primary-btn:active{
+    transform:scale(.98);
+    background:var(--primary-dark);
+}

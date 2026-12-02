@@ -1,0 +1,486 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    -webkit-tap-highlight-color:transparent;
+}
+
+html,
+body{
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    position:fixed;
+    touch-action:none;
+    font-family:
+    "Pretendard",
+    "Noto Sans KR",
+    sans-serif;
+    background:#eef0ff;
+}
+
+.page{
+    position:relative;
+    width:100%;
+    height:100dvh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    overflow:hidden;
+}
+
+/* 상단 남색 */
+.top-bar{
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:0px;
+    background:#0f2147;
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    padding-right:14px;
+}
+
+.menu-btn{
+    width:28px;
+    height:28px;
+    background:transparent;
+    border:none;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:5px;
+    cursor:pointer;
+}
+
+.menu-btn span{
+    width:22px;
+    height:2px;
+    background:#ffffff;
+    border-radius:10px;
+}
+
+/* 카드 */
+.card{
+    position:relative;
+    width:88%;
+    max-width:340px;
+    height:550px;
+    background:white;
+    border-radius:24px;
+    box-shadow:
+    0 12px 35px
+    rgba(0,0,0,.14);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    overflow:hidden;
+    transform:translateY(-7px);
+}
+
+/* 사진 */
+.photo-area{
+    margin-top:28px;
+}
+
+.photo-area img{
+    width:145px;
+    height:178px;
+    object-fit:cover;
+}
+
+/* 이름 + QR */
+.content{
+    margin-top:10px;
+    width:88%;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+}
+
+/* 텍스트가 넓이를 가득 차지하지 않도록 좌측 영역 제한 설정 */
+.left{
+    display:flex;
+    flex-direction:column;
+    justify-content:flex-start;
+    padding-top:8px;
+    flex:1;
+    min-width:0;
+    padding-right:10px;
+}
+
+.name{
+    font-size:22px;
+    font-weight:700;
+    letter-spacing: -1px;
+    color:#222;
+}
+
+.birth{
+    margin-top:8px;
+    font-size:20px;
+    font-weight:520;
+    letter-spacing: -1px;
+    color:#333;
+}
+
+/* 주소: 2줄 줄바꿈 시 레이아웃 깨짐 방지 */
+.role{
+    margin-top:8px;
+    font-size:15px;
+    color:#696969;
+    line-height:1.3;
+    word-break:keep-all;
+}
+
+.right img{
+    width:107px;
+    height:107px;
+    object-fit:contain;
+}
+
+/* 진행바 */
+.progress-wrap{
+    width:88%;
+    margin-top:30px;
+}
+
+.progress-bg{
+    width:100%;
+    height:4px;
+    background:#d8d8d8;
+    border-radius:999px;
+    overflow:hidden;
+}
+
+.progress{
+    width:100%;
+    height:100%;
+    background:#1d4be3;
+}
+
+/* 시간 */
+.time-row{
+    width:88%;
+    margin-top:12px;
+    display:flex;
+    justify-content:space-between;
+    color:#888;
+    font-size:15px;
+}
+
+.time{
+    color:#666;
+}
+
+/* 안내 */
+.guide{
+    margin-top:36px;
+    font-size:14px;
+    color:#919191;
+}
+
+.bottom-bar{
+    position:absolute;
+    left:0;
+    bottom:0;
+    width:100%;
+    height:0px;
+    background:#0f2147;
+}
+
+/* 버튼 */
+#detailBtn{
+    margin-top:auto;
+    width:100%;
+    height:60px;
+    flex-shrink:0;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:0;
+    line-height:1;
+    border:none;
+    background:#2351df;
+    color:white;
+    font-size:17px;
+    font-weight:500;
+}
+
+#detailBtn:active{
+    background:#1845d5;
+}
+
+/* 회색 메뉴바 */
+.menu-area{
+    position:absolute;
+    top:40px;
+    left:0;
+    width:100%;
+    height:42px;
+    background:#f3f3f3;
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    padding-right:16px;
+    box-shadow:0 1px 2px rgba(0,0,0,.08);
+    z-index:90;
+}
+
+.menu-btn{
+    position:absolute;
+    top:0px;
+    right:10px;
+    width:32px;
+    height:32px;
+    background:transparent;
+    border:none;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    gap:4px;
+    z-index:100;
+}
+
+.menu-btn span{
+    width:20px;
+    height:2px;
+    background:#555;
+    border-radius:999px;
+}
+
+/* ========================= */
+/* 헤더 */
+/* ========================= */
+
+.header{
+    position:absolute;
+    top:20px;
+    left:22px;
+    right:18px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    z-index:100;
+}
+
+.header-left{
+    display:flex;
+    align-items:center;
+}
+
+.header-logo{
+    width:28px;
+    height:28px;
+    object-fit:contain;
+    margin-right:8px;
+}
+
+.header-text{
+    font-size:18px;
+    font-weight:500;
+    color:#343434;
+    letter-spacing:-0.5px;
+    white-space:nowrap;
+}
+
+/* ========================= */
+/* 캡쳐방지 무한 텍스트 (수정 완료) */
+/* ========================= */
+
+.bottom-gradient{
+    position:absolute;
+    bottom:20px;
+    left:0;
+    width:100%;
+    height:55px;
+    background:
+    linear-gradient(
+        90deg,
+        #27d2ea,
+        #2998ff,
+        #7f47ff
+    );
+    overflow:hidden;
+    display:flex;
+    align-items:center;
+}
+
+.marquee{
+    display:flex;
+    width:max-content;
+    /* 18s: 끊김 없이 흐르는 가장 알맞은 속도 */
+    animation:marqueeMove 28s linear infinite;
+}
+
+/* 🔴 핵심 수정: 0에서 -50%로 이동하여 끊김/여백 현상 완전 제거 */
+@keyframes marqueeMove{
+    0%{
+        transform:translateX(0);
+    }
+    100%{
+        transform:translateX(-50%);
+    }
+}
+
+.marquee-track{
+    white-space:nowrap;
+    flex-shrink:0;
+    padding-right:5px; /* 트랙 사이 자연스러운 여백 추가 */
+    font-size:16px;
+    font-weight:400;
+    color:rgba(255,255,255,.95);
+    letter-spacing:-0.2px;
+}
+
+/* ========================= */
+/* 슬라이드 메뉴 */
+/* ========================= */
+
+.menu-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,.35);
+    opacity:0;
+    visibility:hidden;
+    transition:.25s;
+    z-index:998;
+}
+
+.menu-overlay.show{
+    opacity:1;
+    visibility:visible;
+}
+
+.side-menu{
+    position:fixed;
+    top:0;
+    right:-290px;
+    width:290px;
+    height:100%;
+    background:#fff;
+    box-shadow:-6px 0 20px rgba(0,0,0,.18);
+    transition:right .28s ease;
+    z-index:999;
+}
+
+.side-menu.open{
+    right:0;
+}
+
+.menu-header{
+    height:120px;
+    background:#2351df;
+    color:#fff;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding:20px;
+}
+
+.menu-user{
+    font-size:22px;
+    font-weight:700;
+}
+
+.menu-sub{
+    margin-top:6px;
+    opacity:.8;
+    font-size:14px;
+}
+
+.menu-item{
+    width:100%;
+    height:56px;
+    border:none;
+    background:#fff;
+    text-align:left;
+    padding:0 20px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+.menu-item:hover{
+    background:#f5f5f5;
+}
+
+/* ==========================================
+   QR 영역 내 네모난 ON/OFF 토글 스위치 스타일
+   ========================================== */
+
+/* QR 영역 고정 크기 유지 */
+.card .content .right {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100px;
+    height: 120px;
+    flex-shrink: 0;
+}
+
+/* 토글 컨테이너 숨김 및 중앙 정렬, 위치 미세 조정 */
+#toggleContainer {
+    display: none; /* JS 제어로 표시됨 */
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+
+    /* 스위치 우측 상단 미세조정 유지 */
+    transform: translate(28px, -32px);
+}
+
+/* 네모난 토글 스위치 외곽 */
+.square-switch {
+    position: relative;
+    display: inline-block;
+    width: 56px;
+    height: 30px;
+}
+
+.square-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+/* 스위치 배경 (네모 형태) */
+.square-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: 0.3s;
+    border-radius: 4px;
+}
+
+/* 스위치 내부 버튼 (네모 형태) */
+.square-slider:before {
+    position: absolute;
+    content: "";
+    height: 22px;
+    width: 22px;
+    left: 4px;
+    bottom: 4px;
+    background-color: #ffffff;
+    transition: 0.3s;
+    border-radius: 3px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+/* ON 상태 */
+input:checked + .square-slider {
+    background-color: #2b6bf3;
+}
+
+/* ON 상태 이동 */
+input:checked + .square-slider:before {
+    transform: translateX(26px);
+}
